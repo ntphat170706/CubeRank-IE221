@@ -1,0 +1,1462 @@
+{
+  "info": {
+    "name": "CubeRank Live · IE221",
+    "description": "Điền adminPassword trên máy cá nhân trước khi chạy Collection. Chạy tuần tự, tạo bản demo và giải riêng. Theo dõi SSE bằng cửa sổ riêng.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8221/api",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "player",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · Đăng nhập BTC",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"{{adminPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run\",\"sv\"+Date.now());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · Danh mục",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/catalog",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "catalog"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tên giải tiếng Việt có dấu\", () => pm.expect(pm.response.json().competitions.map(c => c.name)).to.include(\"Giải vô địch Rubik Việt Nam 2025\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · Tạo bản demo riêng",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/demo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "demo"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "for (const k of [\"round_id\",\"card_id\",\"rival_id\",\"version\"]) pm.collectionVariables.set(k,d[k]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · Tính mốc tranh hạng",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/chase?card_id={{card_id}}&rival_id={{rival_id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "chase"
+          ],
+          "query": [
+            {
+              "key": "card_id",
+              "value": "{{card_id}}"
+            },
+            {
+              "key": "rival_id",
+              "value": "{{rival_id}}"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Ngưỡng 681 cs\",()=>pm.expect(pm.response.json().limit_cs).to.eql(681));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 · Nhập 6,81",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/cards/{{card_id}}/attempts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "cards",
+            "{{card_id}}",
+            "attempts"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 79,\n  \"raw_cs\": 681\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05b · Giải thích mốc 6,81 giây",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/cards/{{card_id}}/explanation?version=80",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "cards",
+            "{{card_id}}",
+            "explanation"
+          ],
+          "query": [
+            {
+              "key": "version",
+              "value": "80"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"K hạng 2\",()=>pm.expect(pm.response.json().rank).to.eql(2));",
+              "pm.test(\"Giữ lượt 1, 2, 5\",()=>pm.expect(pm.response.json().attempts.filter(x=>x.counted).map(x=>x.number)).to.eql([1,2,5]));",
+              "pm.test(\"So lượt tốt nhất\",()=>pm.expect(pm.response.json().ranking_reason).to.include(\"5,71\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 · Ngăn ghi đè dữ liệu cũ",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/cards/{{card_id}}/attempts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "cards",
+            "{{card_id}}",
+            "attempts"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 79,\n  \"raw_cs\": 682\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 · Sửa về 6,85",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/cards/{{card_id}}/attempts/5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "cards",
+            "{{card_id}}",
+            "attempts",
+            "5"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 80,\n  \"raw_cs\": 685,\n  \"reason\": \"Đối chiếu phiếu gốc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 · So sánh hạng hai phiên bản",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/compare?before=80&after=81",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "compare"
+          ],
+          "query": [
+            {
+              "key": "before",
+              "value": "80"
+            },
+            {
+              "key": "after",
+              "value": "81"
+            }
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Hai phiếu thay đổi\",()=>pm.expect(pm.response.json()).to.have.lengthOf(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 · Nhật ký BTC",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/history",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "history"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 · Chốt bản demo",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round_id}}/finalize",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round_id}}",
+            "finalize"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 81\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 · Đăng ký thí sinh",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{run}}\",\n  \"password\": \"Local-demo-{{run}}\",\n  \"name\": \"Thí sinh thử nghiệm\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 · Đăng nhập thí sinh",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{run}}\",\n  \"password\": \"Local-demo-{{run}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"player\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 · Tạo giải",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/competitions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "competitions"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Giải Rubik sinh viên UIT {{run}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"comp\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 · Nội dung 6×6",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/competitions/{{comp}}/events",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "competitions",
+            "{{comp}}",
+            "events"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"666\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"event\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 · Tạo vòng chỉ công bố khi chốt",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/events/{{event}}/rounds",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{event}}",
+            "rounds"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Chung kết\",\n  \"visibility\": \"after\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"round\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 · Đăng ký dự thi",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/events/{{event}}/registrations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{event}}",
+            "registrations"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reg\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 · Danh sách đăng ký",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/registrations?event_id={{event}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registrations"
+          ],
+          "query": [
+            {
+              "key": "event_id",
+              "value": "{{event}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 · Rút đơn trước khi chốt",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/registrations/{{reg}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registrations",
+            "{{reg}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 · Đăng ký lại",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/events/{{event}}/registrations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "events",
+            "{{event}}",
+            "registrations"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"reg\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 · Duyệt",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{baseUrl}}/registrations/{{reg}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "registrations",
+            "{{reg}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approved\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 · Bắt đầu",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/start",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "start"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registration_ids\": [\n    {{reg}}\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 · Tra phiếu của chính mình",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/my-card",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "my-card"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"card\", pm.response.json().id);",
+              "pm.test(\"Đúng chủ phiếu, không lộ hạng\", () => {const p=pm.response.json(); pm.expect(p.name).to.eql(\"Thí sinh thử nghiệm\"); pm.expect(p).not.to.have.property(\"rank\");});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 · Từ chối thí sinh tự ghi điểm",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/cards/{{card}}/attempts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "cards",
+            "{{card}}",
+            "attempts"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 0,\n  \"raw_cs\": 6789\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 · Lượt 1",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/cards/{{card}}/attempts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "cards",
+            "{{card}}",
+            "attempts"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 0,\n  \"raw_cs\": 7342\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 · Lượt 2",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/cards/{{card}}/attempts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "cards",
+            "{{card}}",
+            "attempts"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 1,\n  \"raw_cs\": 6710\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 · Lượt 3",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/cards/{{card}}/attempts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "cards",
+            "{{card}}",
+            "attempts"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 2,\n  \"raw_cs\": 6936\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 · Gửi kiểm tra",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/cards/{{card}}/appeals",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cards",
+            "{{card}}",
+            "appeals"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Kiểm tra lượt cuối\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"appeal\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 · Tra yêu cầu",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/appeals",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appeals"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 · Phản hồi",
+      "request": {
+        "method": "PUT",
+        "url": {
+          "raw": "{{baseUrl}}/appeals/{{appeal}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appeals",
+            "{{appeal}}"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Đã đối chiếu phiếu\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Lưu phản hồi tiếng Việt\", () => pm.expect(pm.response.json().response).to.eql(\"Đã đối chiếu phiếu\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 · Chốt vòng",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/finalize",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "finalize"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"version\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 · Kiểm tra Mo3",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/rounds/{{round}}/rankings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "rounds",
+            "{{round}}",
+            "rankings"
+          ]
+        },
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Mo3 69,96\",()=>pm.expect(pm.response.json().rows[0].score_cs).to.eql(6996));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 · Đăng xuất thí sinh",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{player}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 · Đăng xuất BTC",
+      "request": {
+        "method": "POST",
+        "url": {
+          "raw": "{{baseUrl}}/auth/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
+        },
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
