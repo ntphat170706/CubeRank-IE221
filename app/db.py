@@ -46,15 +46,52 @@ def token_hash(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def _nang_cap_ma_don(db):
+    """SQLite không hỗ trợ thêm AUTOINCREMENT bằng ALTER COLUMN."""
+    ddl = db.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name='registrations'"
+    ).fetchone()[0]
+    if "AUTOINCREMENT" in ddl.upper():
+        return
+
+    columns = {r["name"] for r in db.execute("PRAGMA table_xinfo(registrations)")}
+    if columns != {"id", "event_id", "user_id", "approved"}:
+        raise sqlite3.OperationalError("Cấu trúc bảng đăng ký không được hỗ trợ")
+
+    # Giữ các chỉ mục và trigger do người vận hành bổ sung. Các ràng buộc
+    # UNIQUE của bảng tự tạo lại chỉ mục khi tạo bảng mới.
+    objects = db.execute(
+        """SELECT sql FROM sqlite_master WHERE tbl_name='registrations'
+           AND type IN ('index','trigger') AND sql IS NOT NULL"""
+    ).fetchall()
+    db.execute("""CREATE TABLE registrations_new(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, event_id INTEGER NOT NULL REFERENCES events,
+        user_id INTEGER NOT NULL REFERENCES accounts, approved INTEGER NOT NULL DEFAULT 0,
+        UNIQUE(event_id,user_id), UNIQUE(id,event_id)
+    )""")
+    db.execute("""INSERT INTO registrations_new(id,event_id,user_id,approved)
+                  SELECT id,event_id,user_id,approved FROM registrations""")
+    db.execute("DROP TABLE registrations")
+    db.execute("ALTER TABLE registrations_new RENAME TO registrations")
+    for row in objects:
+        db.execute(row[0])
+    if db.execute("PRAGMA foreign_key_check").fetchone():
+        raise sqlite3.IntegrityError("Lỗi khóa ngoại khi nâng cấp bảng đăng ký")
+
+
 def initialize(path=DEFAULT, *, admin_password=None, seed=True):
     from .seed import cap_nhat_ten_mau, create_demo, import_archive
 
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with database(path) as db:
+        # Chỉ tắt kiểm tra khóa ngoại trên kết nối khởi tạo để thay bảng
+        # cha của cards. executescript kết thúc giao dịch cũ trước khi chạy.
         db.executescript(
-            "PRAGMA journal_mode=WAL;\n" + Path(__file__).with_name("schema.sql").read_text("utf-8")
+            "PRAGMA journal_mode=WAL;\nPRAGMA foreign_keys=OFF;\nBEGIN IMMEDIATE;\n"
+            + Path(__file__).with_name("schema.sql").read_text("utf-8")
         )
+        _nang_cap_ma_don(db)
     with database(path, write=True) as db:
         if db.execute("SELECT 1 FROM accounts WHERE role='organizer'").fetchone():
             cap_nhat_ten_mau(db)
