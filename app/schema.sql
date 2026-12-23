@@ -20,8 +20,9 @@ CREATE TABLE IF NOT EXISTS rounds(
  version INTEGER NOT NULL DEFAULT 0 CHECK(version>=0),
  UNIQUE(event_id,name), UNIQUE(id,event_id)
 );
+-- Mã trên danh sách duyệt cũ không được trỏ sang đơn mới sau khi rút.
 CREATE TABLE IF NOT EXISTS registrations(
- id INTEGER PRIMARY KEY, event_id INTEGER NOT NULL REFERENCES events,
+ id INTEGER PRIMARY KEY AUTOINCREMENT, event_id INTEGER NOT NULL REFERENCES events,
  user_id INTEGER NOT NULL REFERENCES accounts, approved INTEGER NOT NULL DEFAULT 0,
  UNIQUE(event_id,user_id), UNIQUE(id,event_id)
 );

@@ -19,11 +19,15 @@ Mở [bảng xếp hạng](http://127.0.0.1:8222/) và [Swagger UI](http://127.0
 
 Để lưu kết quả qua nhiều lần chạy, dùng `.\run.ps1` và mở [cổng 8221](http://127.0.0.1:8221/). SQLite lưu dữ liệu trong `runtime/cuberank.db`. Thông tin đăng nhập ban đầu nằm trong `runtime/cuberank.admin.txt`.
 
+Khi nâng cấp từ bản cũ, hãy dừng máy chủ và sao lưu thư mục `runtime` trước khi chạy lại. Lần khởi động đầu tiên tự chuyển bảng đăng ký sang cách cấp mã mới, giữ nguyên các đơn và phiếu hiện có. Hãy tải lại danh sách trước khi duyệt vì hệ thống không biết những mã đã xóa trước khi nâng cấp.
+
 ## API và kiểm thử
 
 [Danh sách API](docs/api.md) · [OpenAPI](docs/openapi.json) · [Postman](docs/CubeRank.postman_collection.json) · [Dữ liệu và nguồn](data/README.md)
 
 Trong bản demo, đặt `baseUrl` của Postman là `http://127.0.0.1:8222/api` và `adminPassword` là mật khẩu ban tổ chức. Chạy các yêu cầu theo thứ tự.
+
+Khi duyệt đơn, gửi `approved` bằng giá trị JSON `true` hoặc `false`. Khi mở vòng, gửi `registration_ids` dưới dạng danh sách số nguyên dương. Luôn dùng mã trả về khi đăng ký, kể cả khi thí sinh rút đơn rồi nộp lại.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
