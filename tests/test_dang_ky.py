@@ -101,3 +101,32 @@ def test_nang_cap_loi_khoa_ngoai_khoi_phuc_bang_cu(tmp_path):
         assert not db.execute(
             "SELECT 1 FROM sqlite_master WHERE name='registrations_new'"
         ).fetchone()
+
+
+def test_duyet_va_mo_vong_khong_ep_kieu(giai):
+    c, btc, (event, _), phien = giai
+    rid = (
+        c.post(f"/api/events/{event}/rounds", headers=btc, json={"name": "Vòng một"})
+        .raise_for_status()
+        .json()["id"]
+    )
+    ma = (
+        c.post(f"/api/events/{event}/registrations", headers=phien("an01"))
+        .raise_for_status()
+        .json()["id"]
+    )
+    assert ma == 1  # True có thể bị ép kiểu thành mã 1.
+    url = f"/api/registrations/{ma}"
+    for sai in ["yes", "false", 1, 0]:
+        assert c.put(url, headers=btc, json={"approved": sai}).status_code == 422
+    [don] = c.get("/api/registrations", headers=btc).raise_for_status().json()
+    assert not don["approved"]
+    c.put(url, headers=btc, json={"approved": True}).raise_for_status()
+
+    def mo_vong(value):
+        return c.post(f"/api/rounds/{rid}/start", headers=btc, json={"registration_ids": [value]})
+
+    for sai in [True, 1.0, "1", 0, -1]:
+        assert mo_vong(sai).status_code == 422
+    assert c.get("/api/catalog").json()["rounds"][0]["state"] == "draft"
+    assert mo_vong(ma).status_code == 200

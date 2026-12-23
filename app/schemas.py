@@ -33,11 +33,13 @@ class TaoVongThi(DuLieuDauVao):
 
 
 class DuyetDangKy(DuLieuDauVao):
-    approved: bool
+    approved: bool = Field(strict=True)
 
 
 class DanhSachDuThi(DuLieuDauVao):
-    registration_ids: list[int] = Field(min_length=1, max_length=500)
+    registration_ids: list[Annotated[int, Field(strict=True, gt=0)]] = Field(
+        min_length=1, max_length=500
+    )
 
 
 class PhienBan(DuLieuDauVao):

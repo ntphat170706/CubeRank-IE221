@@ -2319,7 +2319,8 @@
         "properties": {
           "registration_ids": {
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "exclusiveMinimum": 0.0
             },
             "type": "array",
             "maxItems": 500,

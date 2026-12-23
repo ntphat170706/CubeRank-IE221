@@ -857,6 +857,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Đơn nộp lại có mã mới\", () => pm.expect(pm.response.json().id).not.to.eql(Number(pm.collectionVariables.get(\"reg\"))));",
               "pm.collectionVariables.set(\"reg\", pm.response.json().id);"
             ]
           }
