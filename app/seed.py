@@ -90,7 +90,7 @@ def import_archive(db):
                 raise ValueError(f"Sai dữ liệu đối chiếu {code}/{label}")
 
 
-def create_demo(db):
+def create_demo(db, *, ma_k_mau=None):
     """Tạo bản sao mới. Dừng trước lượt cuối của K, không sửa vòng lưu trữ."""
     cid = db.execute(
         "INSERT INTO competitions(name,source) VALUES(?,'demo')", (TEN_GIAI_MAU,)
@@ -101,7 +101,11 @@ def create_demo(db):
     for row, times in records():
         if row["event"] == "333" and row["round"] == "f":
             alias = "DFKBMGACEHILNJOP"[int(row["rank"]) - 1]
-            user = person(db, "@demo_" + alias, "Thí sinh " + alias)
+            # Chỉ bản minh họa có tài khoản K đăng nhập được. Không dò theo tên hiển thị.
+            if alias == "K" and ma_k_mau is not None:
+                user = ma_k_mau
+            else:
+                user = person(db, "@demo_" + alias, "Thí sinh " + alias)
             cards[alias] = (make_card(db, event, rnd, user), times)
     stream = [
         (cards[p][0], i + 1, cards[p][1][i])

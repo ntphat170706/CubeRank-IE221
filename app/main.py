@@ -13,7 +13,7 @@ from .controllers import ket_qua as live
 from .db import DEFAULT, ROOT, initialize
 
 
-def create_app(path=DEFAULT, *, admin_password=None, seed=True):
+def create_app(path=DEFAULT, *, admin_password=None, seed=True, ma_k_mau=None):
     @asynccontextmanager
     async def lifespan(app):
         initialize(path, admin_password=admin_password, seed=seed)
@@ -26,6 +26,7 @@ def create_app(path=DEFAULT, *, admin_password=None, seed=True):
         description="IE221 · Điểm thời gian dùng 1/100 giây. DNF = -1, DNS = -2. Đăng nhập và dán access_token vào Authorize.",
     )
     app.state.path = path
+    app.state.ma_k_mau = ma_k_mau
     app.include_router(catalog.router)
     app.include_router(live.router)
 

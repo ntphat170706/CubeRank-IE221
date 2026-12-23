@@ -15,7 +15,7 @@ cd CubeRank-IE221
 Mở [bảng xếp hạng](http://127.0.0.1:8222/) và [Swagger UI](http://127.0.0.1:8222/docs). Tài khoản mẫu được in trong PowerShell. Mỗi lần chạy thử, hệ thống tạo một bản sao riêng.
 
 - Ban tổ chức nhập lượt cuối của K là **6,81 giây**, sau đó sửa thành **6,85 giây** và ghi lý do. Khán giả có thể xem lại phiên bản 80.
-- Thí sinh `thisinh22` đăng nhập qua Swagger, dùng `access_token` ở nút Authorize rồi gọi `GET /api/rounds/28/my-card` để xem phiếu K.
+- Thí sinh `thisinh22` đăng nhập qua Swagger, dùng `access_token` ở nút Authorize rồi gọi `GET /api/rounds/28/my-card` để xem phiếu K. Khi tạo lại demo, dùng `round_id` mới thay cho `28`. Mỗi vòng có phiếu riêng cho cùng một tài khoản K.
 
 Để lưu kết quả qua nhiều lần chạy, dùng `.\run.ps1` và mở [cổng 8221](http://127.0.0.1:8221/). SQLite lưu dữ liệu trong `runtime/cuberank.db`. Thông tin đăng nhập ban đầu nằm trong `runtime/cuberank.admin.txt`.
 

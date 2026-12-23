@@ -24,6 +24,12 @@ jobs:
       - run: ruff check app tests tools Nhom22_Demo.py
       - run: ruff format --check app tests tools Nhom22_Demo.py
       - run: python -m pytest -q
+      - name: Kiểm tra đồng thời và 20 kết nối SSE
+        run: python -m tools.kiem_tra_dong_thoi
+      - name: Thử nhập, sửa và xem lại trên hai cửa sổ Chrome
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m tests.browser_check
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

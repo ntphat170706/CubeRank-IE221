@@ -6,7 +6,7 @@ from app.db import read_cards
 from app.engine.giai_thich import giai_thich
 from app.engine.phan_tich import PhanTichLuotCuoi
 from app.engine.xep_hang import BoXepHang
-from app.models.the_thuc import DNF, DNS, EVENTS, FORMATS, TrungBinhLoaiBien5
+from app.models.the_thuc import DNF, DNS, EVENTS, FORMATS, LuotThi, TrungBinhLoaiBien5
 from app.models.vong_thi import VongThi, YeuCauTraSoat
 from app.repositories import ket_qua as kho
 
@@ -81,6 +81,18 @@ def board(db, rid, version, admin):
     }
 
 
+def compare(db, rid, before, after, admin):
+    """Cùng danh sách phiếu, nhưng thứ tự các dòng có thể thay đổi sau khi sửa."""
+    truoc = board(db, rid, before, admin)
+    sau = board(db, rid, after, admin)
+    phieu_cu = {row["id"]: row for row in truoc["rows"]}
+    return [
+        {"before": phieu_cu[row["id"]], "after": row}
+        for row in sau["rows"]
+        if phieu_cu[row["id"]] != row
+    ]
+
+
 def phieu_ca_nhan(db, rid, user_id):
     """Xác định chủ phiếu bằng phiên đăng nhập. Không trả thứ hạng hay phiếu của người khác."""
     rnd = get_round(db, rid)
@@ -119,7 +131,8 @@ def record(db, rid, cid, body, actor, number=None):
     if card is None:
         raise HTTPException(404, "Không tìm thấy phiếu trong vòng thi")
     size = FORMATS[EVENTS[rnd["code"]][1]].so_luot
-    reason = "" if number is None else body.reason
+    sua_luot = number is not None
+    reason = body.reason if sua_luot else ""
     try:
         number = card.xac_dinh_luot(size, number)
     except LookupError as exc:
@@ -127,6 +140,8 @@ def record(db, rid, cid, body, actor, number=None):
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     raw = {"DNF": DNF, "DNS": DNS, "OK": body.raw_cs}[body.status]
+    if sua_luot and card.cac_luot[number - 1] == LuotThi(raw, body.penalty_cs):
+        raise HTTPException(409, "Kết quả lượt thi không thay đổi")
     version = body.version + 1
     kho.ghi_luot(db, rid, version, cid, number, raw, body.penalty_cs, actor, reason)
     return {"version": version, "card_id": cid, "attempt_no": number}

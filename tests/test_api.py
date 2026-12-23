@@ -297,3 +297,34 @@ def test_chot_dong_thoi_voi_sua(client):
     assert (board["round"]["state"], board["version"]) == (
         ("final", 80) if chot.result().status_code == 200 else ("live", 81)
     )
+
+
+def test_khong_gan_phieu_mau_theo_username_o_che_do_thuong(client):
+    c = client
+    c.post(
+        "/api/auth/register",
+        json={"username": "thisinh22", "name": "Thí sinh K", "password": "test-only"},
+    ).raise_for_status()
+    demo = c.post("/api/demo", headers=auth(c)).json()
+    response = c.get(f"/api/rounds/{demo['round_id']}/my-card", headers=auth(c, "thisinh22"))
+    assert response.status_code == 404
+
+
+def test_sua_trung_khong_tang_phien_ban(client):
+    c = client
+    h = auth(c)
+    d = c.post("/api/demo", headers=h).json()
+    base = f"/api/rounds/{d['round_id']}"
+    path = f"{base}/cards/{d['card_id']}/attempts"
+    c.post(path, headers=h, json={"version": 79, "raw_cs": 685}).raise_for_status()
+    body = {"version": 80, "raw_cs": 685, "reason": "Đối chiếu lại"}
+    trung = c.put(path + "/5", headers=h, json=body)
+    assert trung.status_code == 409 and "không thay đổi" in trung.json()["detail"]
+    assert c.get(base + "/rankings").json()["version"] == 80
+    assert len(c.get(base + "/history", headers=h).json()) == 80
+    # Cùng 6,85 giây sau phạt, nhưng thông tin ghi trên phiếu đã đổi.
+    sua = c.put(path + "/5", headers=h, json={**body, "raw_cs": 485, "penalty_cs": 200})
+    assert sua.raise_for_status().json()["version"] == 81
+    diff = c.get(base + "/compare?before=80&after=81").json()
+    assert len(diff) == 1 and diff[0]["before"]["times"] == diff[0]["after"]["times"]
+    assert diff[0]["after"]["penalties"][-1] == 200

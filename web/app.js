@@ -1,6 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const seconds=t=>t===-1?"DNF":t===-2?"DNS":t==null?"—":(t/100).toFixed(2).replace(".",",");
+const resultText=t=>seconds(t)+(t>0?" giây":"");
 const escapeText=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 const option=(select,value,label)=>select.add(new Option(label,value));
 const sourceNames={demo:"BẢN THỬ NGHIỆM",archive:"KHO KẾT QUẢ WCA",local:"GIẢI NỘI BỘ"};
@@ -119,9 +120,9 @@ function render(){
   if(r.source==="demo"&&k.times.length===4&&f.status==="complete"){
     showTarget(k,f).catch(warn);
   }else if(r.source==="demo"&&k.rank&&f.rank){
-    hero("KẾT QUẢ ĐỐI ĐẦU · K VÀ F","K đứng hạng "+k.rank+" · "+seconds(k.score_cs)+" giây",
-     k.score_cs===f.score_cs?"Bằng Ao5. Lượt tốt nhất của K là "+seconds(k.best_cs)+" và F là "+seconds(f.best_cs)+" giây.":
-     "Thí sinh F đạt "+seconds(f.score_cs)+" giây và xếp hạng "+f.rank+".",slots(k));
+    hero("KẾT QUẢ ĐỐI ĐẦU · K VÀ F","K đứng hạng "+k.rank+" · "+resultText(k.score_cs),
+     k.score_cs>0&&k.score_cs===f.score_cs?"Bằng Ao5. Lượt tốt nhất của K là "+seconds(k.best_cs)+" và F là "+seconds(f.best_cs)+" giây.":
+     "Thí sinh F đạt "+resultText(f.score_cs)+" và xếp hạng "+f.rank+".",slots(k));
   }else if(format==="ao5"&&entrant?.status==="pending"&&entrant.times.length===4&&best?.status==="complete"){
     showTarget(entrant,best).catch(warn);
   }else if(entrant){
@@ -145,12 +146,17 @@ async function watch(id){
   $("pick").value=rid;$("content").hidden=true;$("filter").value="";
   history.replaceState(null,"","?round="+rid);
   try{
+    const requested=rid;
     await load();
+    if(rid!==requested||!data||data.round.id!==requested)return;
     if(data.round.state==="live"&&data.round.visibility==="public"){
-      stream=new EventSource("/api/rounds/"+rid+"/stream");
-      stream.onmessage=evt=>{
+      stream?.close();
+      const channel=new EventSource("/api/rounds/"+requested+"/stream");
+      stream=channel;
+      channel.onmessage=evt=>{
+        if(stream!==channel)return;
         const [v,state]=evt.data.split(",");
-        if(state==="final")stream.close();
+        if(state==="final")channel.close();
         if(!browsing&&(+v!==data.round.version||state!==data.round.state))load().catch(warn);
       };
     }

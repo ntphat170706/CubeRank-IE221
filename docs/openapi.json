@@ -34,12 +34,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiDuLieu"
                 }
               }
             }
@@ -75,12 +85,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiDuLieu"
                 }
               }
             }
@@ -102,6 +122,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DangXuat"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -128,6 +158,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BanMinhHoa"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -189,12 +239,32 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiDuLieu"
                 }
               }
             }
@@ -251,12 +321,52 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiDuLieu"
                 }
               }
             }
@@ -308,12 +418,52 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiDuLieu"
                 }
               }
             }
@@ -351,6 +501,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DinhDanh"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -413,6 +603,16 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -470,6 +670,46 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -511,6 +751,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RutDon"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -568,6 +848,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MoVong"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -632,6 +952,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BangXepHang"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -709,6 +1059,36 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -753,6 +1133,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PhieuCaNhan"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -839,12 +1239,42 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiDuLieu"
                 }
               }
             }
@@ -908,6 +1338,36 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -955,6 +1415,36 @@
                     "$ref": "#/components/schemas/LichSuGhi"
                   },
                   "title": "Response History Api Rounds  Rid  History Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -1025,6 +1515,46 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1044,6 +1574,7 @@
           "Kết quả"
         ],
         "summary": "Sửa lượt thi kèm lý do",
+        "description": "Nếu thời gian gốc, trạng thái và mức phạt giữ nguyên, trả 409 và giữ phiên bản.",
         "operationId": "correct_api_rounds__rid__cards__cid__attempts__number__put",
         "security": [
           {
@@ -1096,6 +1627,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LuotDaGhi"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -1157,6 +1728,46 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1214,6 +1825,36 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1245,6 +1886,16 @@
                   },
                   "type": "array",
                   "title": "Response Appeals Api Appeals Get"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -1301,6 +1952,36 @@
               }
             }
           },
+          "401": {
+            "description": "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -1341,6 +2022,26 @@
                 "schema": {
                   "type": "string",
                   "example": "id: 80\ndata: 80,live\n\n"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoiAPI"
                 }
               }
             }
@@ -2044,6 +2745,43 @@
           "recorded_at"
         ],
         "title": "LichSuGhi"
+      },
+      "LoiAPI": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "LoiAPI"
+      },
+      "LoiDuLieu": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "LoiDuLieu"
       },
       "LuotDaGhi": {
         "properties": {

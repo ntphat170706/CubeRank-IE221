@@ -9,6 +9,28 @@ MaTheThuc = Literal["ao5", "mo3", "bo3"]
 TrangThaiPhieu = Literal["pending", "complete", "absent", "dnf", "cutoff"]
 
 
+class LoiAPI(BaseModel):
+    detail: str
+
+
+class LoiDuLieu(BaseModel):
+    detail: str | list[dict]
+
+
+def phan_hoi_loi(*cac_ma: int) -> dict:
+    """Mỗi API chỉ công bố các lỗi có thể xảy ra trong luồng xử lý của nó."""
+    mo_ta = {
+        401: "Cần đăng nhập, sai thông tin đăng nhập hoặc phiên đã hết hạn.",
+        403: "Không có quyền thực hiện hoặc vòng thi chưa công bố.",
+        404: "Không tìm thấy dữ liệu theo mã hoặc phiên bản đã chọn.",
+        409: "Dữ liệu trùng, phiên bản cũ hoặc trạng thái không cho phép thao tác.",
+        422: "Dữ liệu không hợp lệ hoặc không thỏa điều kiện tính điểm.",
+    }
+    return {
+        ma: {"model": LoiDuLieu if ma == 422 else LoiAPI, "description": mo_ta[ma]} for ma in cac_ma
+    }
+
+
 class DinhDanh(BaseModel):
     id: int
 

@@ -74,6 +74,17 @@ def check(url):
         viewer.locator("#seek").press("ArrowLeft")
         expect(viewer.locator("#version")).to_contain_text("v79 / v80")
         expect(viewer.locator("#headline")).to_contain_text("vượt Thí sinh VN")
+        # Sau hai lượt DNS, K bị DNF. DNF là trạng thái, không có đơn vị giây.
+        for number in ("1", "2"):
+            manager.click("#enter")
+            manager.select_option("#candidate", k)
+            manager.select_option("#attempt", number)
+            manager.select_option("#kind", "DNS")
+            manager.fill("#reason", "Kiểm tra cách hiển thị DNS")
+            manager.click("#solve .primary")
+            expect(manager.locator("#version")).to_contain_text(f"v{82 + int(number)} /")
+        expect(manager.locator("#headline")).to_contain_text("DNF")
+        expect(manager.locator("#headline")).not_to_contain_text("DNF giây")
         assert not errors, errors
         browser.close()
         print("Browser OK: login, SSE, correction, replay, desktop + mobile")

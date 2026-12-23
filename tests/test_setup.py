@@ -106,3 +106,45 @@ def test_dinh_dang_phan_hoi():
             schema = content["application/json"]["schema"]
             model = schema.get("items", schema)["$ref"].split("/")[-1]
             assert spec["components"]["schemas"][model]["properties"], path
+
+
+def test_tao_lai_demo_giu_chu_phieu(tmp_path):
+    with TestClient(tao_ban_cham(tmp_path)) as c:
+
+        def phien(username, password):
+            res = c.post("/api/auth/login", json={"username": username, "password": password})
+            return {"Authorization": "Bearer " + res.json()["access_token"]}
+
+        btc = phien("admin", "Rubik22-BTC")
+        thi_sinh = phien("thisinh22", "Rubik22-TS")
+        vong_dau = next(
+            v["id"] for v in c.get("/api/catalog").json()["rounds"] if v["source"] == "demo"
+        )
+        url = f"/api/rounds/{vong_dau}/my-card"
+        goc = c.get(url, headers=thi_sinh).json()
+        ma_phieu = {goc["id"]}
+        for _ in range(2):
+            copy = c.post("/api/demo", headers=btc).raise_for_status().json()
+            base = f"/api/rounds/{copy['round_id']}"
+            phieu = c.get(base + "/my-card", headers=thi_sinh).raise_for_status().json()
+            assert phieu["id"] == copy["card_id"] and phieu["id"] not in ma_phieu
+            assert phieu["name"] == "Thí sinh K" and phieu["times"] == goc["times"]
+            ma_phieu.add(phieu["id"])
+            c.post(
+                f"{base}/cards/{phieu['id']}/attempts",
+                headers=btc,
+                json={"version": 79, "raw_cs": 681},
+            ).raise_for_status()
+            assert c.get(base + "/my-card", headers=thi_sinh).json()["times"][-1] == 681
+            assert c.get(url, headers=thi_sinh).json() == goc
+
+
+def test_dac_ta_loi_theo_quyen_va_trang_thai():
+    paths = create_app().openapi()["paths"]
+    ghi = paths["/api/rounds/{rid}/cards/{cid}/attempts"]["post"]["responses"]
+    assert set(ghi) == {"201", "401", "403", "404", "409", "422"}
+    for ma in ("401", "403", "404", "409"):
+        assert ghi[ma]["content"]["application/json"]["schema"]["$ref"].endswith("/LoiAPI")
+    xem = paths["/api/rounds/{rid}/stream"]["get"]["responses"]
+    assert {"403", "404"} <= xem.keys() and "401" not in xem
+    assert "text/event-stream" in xem["200"]["content"]

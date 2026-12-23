@@ -19,13 +19,21 @@ def privileged(viewer):
     return viewer is not None and viewer["role"] == "organizer"
 
 
-@router.get("/rounds/{rid}/rankings", summary="Xem bảng xếp hạng theo phiên bản")
+@router.get(
+    "/rounds/{rid}/rankings",
+    responses=r.phan_hoi_loi(401, 403, 404),
+    summary="Xem bảng xếp hạng theo phiên bản",
+)
 def rankings(rid: int, db: DB, user: Viewer, version: int | None = None) -> r.BangXepHang:
     """Bảng hạng hiện tại hoặc sau N lần nhập, sửa điểm. Đơn vị 1/100 giây."""
     return service.board(db, rid, version, privileged(user))
 
 
-@router.get("/rounds/{rid}/cards/{cid}/explanation", summary="Giải thích thành tích và thứ hạng")
+@router.get(
+    "/rounds/{rid}/cards/{cid}/explanation",
+    responses=r.phan_hoi_loi(401, 403, 404),
+    summary="Giải thích thành tích và thứ hạng",
+)
 def explanation(
     rid: int, cid: int, db: DB, user: Viewer, version: int | None = None
 ) -> r.GiaiThichPhieu:
@@ -33,13 +41,19 @@ def explanation(
     return service.explanation(db, rid, cid, version, privileged(user))
 
 
-@router.get("/rounds/{rid}/my-card", summary="Xem phiếu thi cá nhân")
+@router.get(
+    "/rounds/{rid}/my-card", responses=r.phan_hoi_loi(401, 404), summary="Xem phiếu thi cá nhân"
+)
 def my_card(rid: int, db: DB, user: User) -> r.PhieuCaNhan:
     """Xem phiếu của chính mình để tra soát, kể cả khi bảng hạng chưa công bố."""
     return service.phieu_ca_nhan(db, rid, user["id"])
 
 
-@router.get("/rounds/{rid}/chase", summary="Tính mốc vượt đối thủ ở lượt cuối")
+@router.get(
+    "/rounds/{rid}/chase",
+    responses=r.phan_hoi_loi(401, 403, 404, 422),
+    summary="Tính mốc vượt đối thủ ở lượt cuối",
+)
 def chase(
     rid: int, card_id: int, rival_id: int, db: DB, user: Viewer, version: int | None = None
 ) -> r.MocVuot:
@@ -47,48 +61,71 @@ def chase(
     return service.chase(db, rid, card_id, rival_id, version, privileged(user))
 
 
-@router.get("/rounds/{rid}/compare", summary="So sánh hai phiên bản")
+@router.get(
+    "/rounds/{rid}/compare",
+    responses=r.phan_hoi_loi(401, 403, 404),
+    summary="So sánh hai phiên bản",
+)
 def compare(rid: int, before: int, after: int, db: DB, user: Viewer) -> list[r.ThayDoiThuHang]:
-    admin = privileged(user)
-    a = service.board(db, rid, before, admin)
-    b = service.board(db, rid, after, admin)
-    old = {r["id"]: r for r in a["rows"]}
-    return [{"before": old[r["id"]], "after": r} for r in b["rows"] if old[r["id"]] != r]
+    return service.compare(db, rid, before, after, privileged(user))
 
 
-@router.get("/rounds/{rid}/history", summary="Xem lịch sử nhập và sửa điểm")
+@router.get(
+    "/rounds/{rid}/history",
+    responses=r.phan_hoi_loi(401, 403, 404),
+    summary="Xem lịch sử nhập và sửa điểm",
+)
 def history(rid: int, db: DB, admin: Admin) -> list[r.LichSuGhi]:
     return service.history(db, rid)
 
 
-@router.post("/rounds/{rid}/cards/{cid}/attempts", status_code=201, summary="Ghi lượt thi")
+@router.post(
+    "/rounds/{rid}/cards/{cid}/attempts",
+    responses=r.phan_hoi_loi(401, 403, 404, 409),
+    status_code=201,
+    summary="Ghi lượt thi",
+)
 def submit(rid: int, cid: int, body: s.GhiLuotThi, db: DB, admin: Admin) -> r.LuotDaGhi:
     return service.record(db, rid, cid, body, admin["id"])
 
 
-@router.put("/rounds/{rid}/cards/{cid}/attempts/{number}", summary="Sửa lượt thi kèm lý do")
+@router.put(
+    "/rounds/{rid}/cards/{cid}/attempts/{number}",
+    responses=r.phan_hoi_loi(401, 403, 404, 409),
+    summary="Sửa lượt thi kèm lý do",
+)
 def correct(
     rid: int, cid: int, number: int, body: s.SuaLuotThi, db: DB, admin: Admin
 ) -> r.LuotDaGhi:
+    """Nếu thời gian gốc, trạng thái và mức phạt giữ nguyên, trả 409 và giữ phiên bản."""
     return service.record(db, rid, cid, body, admin["id"], number)
 
 
-@router.post("/rounds/{rid}/finalize", summary="Chốt vòng thi")
+@router.post(
+    "/rounds/{rid}/finalize", responses=r.phan_hoi_loi(401, 403, 404, 409), summary="Chốt vòng thi"
+)
 def finish(rid: int, body: s.PhienBan, db: DB, admin: Admin) -> r.ChotVong:
     return service.finalize(db, rid, body.version)
 
 
-@router.post("/cards/{cid}/appeals", status_code=201, summary="Gửi yêu cầu kiểm tra điểm")
+@router.post(
+    "/cards/{cid}/appeals",
+    responses=r.phan_hoi_loi(401, 403, 409),
+    status_code=201,
+    summary="Gửi yêu cầu kiểm tra điểm",
+)
 def appeal(cid: int, body: s.NoiDungTraSoat, db: DB, user: User) -> r.DinhDanh:
     return service.appeal(db, cid, user["id"], body.message)
 
 
-@router.get("/appeals", summary="Xem yêu cầu kiểm tra theo quyền")
+@router.get("/appeals", responses=r.phan_hoi_loi(401), summary="Xem yêu cầu kiểm tra theo quyền")
 def appeals(db: DB, user: User) -> list[r.TraSoat]:
     return service.appeals(db, privileged(user), user["id"])
 
 
-@router.put("/appeals/{aid}", summary="Phản hồi yêu cầu kiểm tra")
+@router.put(
+    "/appeals/{aid}", responses=r.phan_hoi_loi(401, 403, 409), summary="Phản hồi yêu cầu kiểm tra"
+)
 def resolve(aid: int, body: s.NoiDungTraSoat, db: DB, admin: Admin) -> r.TraLoi:
     return service.resolve(db, aid, admin["id"], body.message)
 
@@ -105,13 +142,14 @@ def public_state(path, rid):
     "/rounds/{rid}/stream",
     response_class=StreamingResponse,
     responses={
+        **r.phan_hoi_loi(403, 404),
         200: {
             "content": {
                 "text/event-stream": {
                     "schema": {"type": "string", "example": "id: 80\ndata: 80,live\n\n"}
                 }
             }
-        }
+        },
     },
     summary="Theo dõi cập nhật trực tiếp",
 )
