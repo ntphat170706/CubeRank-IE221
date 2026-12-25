@@ -18,15 +18,15 @@ router = APIRouter(prefix="/api")
     tags=["Tài khoản"],
     summary="Đăng ký tài khoản thí sinh",
 )
-def register(body: s.DangKyTaiKhoan, db: DB) -> r.TaiKhoan:
-    return service.register(body, db)
+def register(body: s.DangKyTaiKhoan, request: Request) -> r.TaiKhoan:
+    return service.register(body, request.app.state.path)
 
 
 @router.post(
     "/auth/login", responses=r.phan_hoi_loi(401, 422), tags=["Tài khoản"], summary="Đăng nhập"
 )
-def login(body: s.DangNhap, db: DB) -> r.PhienDangNhap:
-    return service.login(body, db)
+def login(body: s.DangNhap, request: Request) -> r.PhienDangNhap:
+    return service.login(body, request.app.state.path)
 
 
 @router.post("/auth/logout", responses=r.phan_hoi_loi(401), tags=["Tài khoản"], summary="Đăng xuất")

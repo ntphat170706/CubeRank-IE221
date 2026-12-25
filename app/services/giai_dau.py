@@ -5,7 +5,7 @@ import time
 
 from fastapi import HTTPException
 
-from app.db import password_hash, token_hash, verify
+from app.db import database, password_hash, token_hash, verify
 from app.models.the_thuc import EVENTS
 from app.models.vong_thi import VongThi
 from app.repositories import giai_dau as kho
@@ -13,17 +13,24 @@ from app.repositories import ket_qua
 from app.repositories import tai_khoan as tk
 
 
-def register(body, db):
-    uid = tk.dang_ky(db, body.username, body.name, password_hash(body.password))
+def register(body, path):
+    digest = password_hash(body.password)
+    with database(path, write=True) as db:
+        uid = tk.dang_ky(db, body.username, body.name, digest)
     return {"id": uid, "name": body.name, "role": "competitor"}
 
 
-def login(body, db):
-    user = tk.tim_nguoi_dung(db, body.username)
+def login(body, path):
+    # Không giữ khóa ghi khi scrypt kiểm tra mật khẩu.
+    with database(path) as db:
+        user = tk.tim_nguoi_dung(db, body.username)
     if not user or not verify(body.password, user["password_hash"]):
         raise HTTPException(401, "Thông tin đăng nhập không đúng")
     token = secrets.token_urlsafe(32)
-    tk.tao_phien(db, token_hash(token), user["id"], int(time.time()))
+    with database(path, write=True) as db:
+        if tk.tim_nguoi_dung(db, body.username) != user:
+            raise HTTPException(401, "Thông tin tài khoản đã thay đổi, vui lòng đăng nhập lại")
+        tk.tao_phien(db, token_hash(token), user["id"], int(time.time()))
     return {
         "access_token": token,
         "token_type": "bearer",

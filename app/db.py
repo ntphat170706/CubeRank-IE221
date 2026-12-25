@@ -1,7 +1,8 @@
-"""Một kết nối cho mỗi thao tác. Giao dịch ghi được tuần tự hoá bằng BEGIN IMMEDIATE."""
+"""Mỗi giao dịch dùng một kết nối riêng. BEGIN IMMEDIATE tuần tự hóa các lần ghi."""
 
 import hashlib
 import hmac
+import re
 import secrets
 import sqlite3
 from contextlib import contextmanager
@@ -37,9 +38,11 @@ def password_hash(password, salt=None):
 
 
 def verify(password, stored):
-    return bool(stored) and hmac.compare_digest(
-        password_hash(password, stored.split(":")[0]), stored
-    )
+    # token_hex(16) và kết quả scrypt 64 byte, cùng biểu diễn ở hệ 16.
+    if not isinstance(stored, str) or not re.fullmatch(r"[0-9a-f]{32}:[0-9a-f]{128}", stored):
+        return False
+    salt, _ = stored.split(":")
+    return hmac.compare_digest(password_hash(password, salt), stored)
 
 
 def token_hash(token):

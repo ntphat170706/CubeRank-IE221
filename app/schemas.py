@@ -1,6 +1,15 @@
+"""Kiểm tra dữ liệu JSON trước khi chuyển sang các lớp nghiệp vụ."""
+
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 Ten = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 GhiChu = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
@@ -50,6 +59,14 @@ class GhiLuotThi(PhienBan):
     status: Literal["OK", "DNF", "DNS"] = "OK"
     raw_cs: int | None = Field(None, gt=0, lt=60000, strict=True)
     penalty_cs: Literal[0, 200] = 0
+
+    @field_validator("penalty_cs", mode="before")
+    @classmethod
+    def kiem_tra_kieu_phat(cls, value):
+        # Literal[0, 200] cũng nhận False do False == 0 trong Python.
+        if type(value) is not int:
+            raise ValueError("Mức phạt phải là số nguyên 0 hoặc 200")
+        return value
 
     @model_validator(mode="after")
     def kiem_tra_luot_thi(self):

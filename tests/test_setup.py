@@ -148,3 +148,12 @@ def test_dac_ta_loi_theo_quyen_va_trang_thai():
     xem = paths["/api/rounds/{rid}/stream"]["get"]["responses"]
     assert {"403", "404"} <= xem.keys() and "401" not in xem
     assert "text/event-stream" in xem["200"]["content"]
+
+
+def test_quyen_khach_trong_openapi():
+    paths = create_app().openapi()["paths"]
+    for duong_dan in ("rankings", "chase", "compare", "cards/{cid}/explanation"):
+        quyen = paths["/api/rounds/{rid}/" + duong_dan]["get"]["security"]
+        assert {} in quyen and {"HTTPBearer": []} in quyen
+    for duong_dan in ("my-card", "history"):
+        assert paths["/api/rounds/{rid}/" + duong_dan]["get"]["security"] == [{"HTTPBearer": []}]

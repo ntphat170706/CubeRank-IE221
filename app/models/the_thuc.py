@@ -2,6 +2,7 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from typing import override
 
 DNF, DNS = -1, -2
 # Chỉ nhận lượt mới dưới 10 phút. Kho lưu trữ có cả single dài hơn.
@@ -97,7 +98,8 @@ class TheThuc(ABC):
 class TrungBinhLoaiBien5(TheThuc):
     so_luot = 5
 
-    def tinh_thanh_tich(self, hop_le):
+    @override
+    def tinh_thanh_tich(self, hop_le: list[int]) -> tuple[int, slice]:
         # Một DNF/DNS đã chiếm chỗ lượt tệ nhất.
         if len(hop_le) < 4:
             return DNF, slice(0)
@@ -108,14 +110,16 @@ class TrungBinhLoaiBien5(TheThuc):
 class TrungBinh3(TheThuc):
     so_luot = 3
 
-    def tinh_thanh_tich(self, hop_le):
+    @override
+    def tinh_thanh_tich(self, hop_le: list[int]) -> tuple[int, slice]:
         return (trung_binh_ba_luot(hop_le), slice(3)) if len(hop_le) == 3 else (DNF, slice(0))
 
 
 class TotNhat3(TheThuc):
     so_luot = 3
 
-    def tinh_thanh_tich(self, hop_le):
+    @override
+    def tinh_thanh_tich(self, hop_le: list[int]) -> tuple[int, slice]:
         return (hop_le[0], slice(1)) if hop_le else (DNF, slice(0))
 
 

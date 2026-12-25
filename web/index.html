@@ -23,7 +23,7 @@
  </div>
  <section class="panel">
  <div class="row toolbar"><div class="controls"><h2>Bảng xếp hạng</h2><span id="state"></span></div>
- <div class="controls"><button id="enter" class="primary" hidden>+ Nhập điểm</button><button id="lock" hidden>Chốt vòng</button><input type="search" id="filter" placeholder="Tìm thí sinh…" aria-label="Tìm thí sinh"></div></div>
+ <div class="controls"><button id="enter" class="primary" hidden>+ Nhập điểm</button><button id="lock" hidden>Chốt vòng</button><button id="analyze" type="button">Phân tích</button><input type="search" id="filter" placeholder="Tìm thí sinh…" aria-label="Tìm thí sinh"></div></div>
  <div class="row timeline"><button id="play">▶ Phát lại</button><input type="range" id="seek" min="0" aria-label="Phiên bản"><output id="version"></output><button id="now">Mới nhất</button></div>
  <div class="tablebox"><table><thead id="columns"></thead><tbody id="board"></tbody></table></div>
  <div class="row leg"><span id="summary"></span><span><i>DNF</i> Không hoàn thành &nbsp; · &nbsp; <i>DNS</i> Không bắt đầu</span></div>
@@ -36,6 +36,27 @@
  <h2 id="who"></h2>
  <ol id="attemptDetails"></ol>
  <p id="calculation"></p><p id="rankReason"></p>
+</dialog>
+<dialog id="analysis" aria-labelledby="analysis-title">
+ <div class="row"><h2 id="analysis-title">Phân tích</h2><button type="button" class="close">Đóng</button></div>
+ <form id="threshold">
+  <h3>Mốc vượt ở lượt cuối</h3>
+  <div class="row">
+   <label>Đã thi 4 lượt<select id="challenger"></select></label>
+   <label>Đối thủ<select id="rival"></select></label>
+  </div>
+  <p id="limit" role="status"></p>
+ </form>
+ <form id="comparison">
+  <h3>So sánh phiên bản</h3>
+  <div class="row">
+   <label>Từ phiên bản<input id="before" type="number" required min="0"></label>
+   <label>Đến phiên bản<input id="after" type="number" required min="0"></label>
+   <button class="primary">So sánh</button>
+  </div>
+  <p role="status" id="changes"></p>
+  <ul id="differences"></ul>
+ </form>
 </dialog>
 <dialog id="login"><form id="credentials">
  <div class="row"><h2>Đăng nhập</h2><button type="button" class="close">Đóng</button></div>

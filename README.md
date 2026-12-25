@@ -14,7 +14,7 @@ cd CubeRank-IE221
 
 Mở [bảng xếp hạng](http://127.0.0.1:8222/) và [Swagger UI](http://127.0.0.1:8222/docs). Tài khoản mẫu được in trong PowerShell. Mỗi lần chạy thử, hệ thống tạo một bản sao riêng.
 
-- Ban tổ chức nhập lượt cuối của K là **6,81 giây**, sau đó sửa thành **6,85 giây** và ghi lý do. Khán giả có thể xem lại phiên bản 80.
+- Ban tổ chức nhập lượt cuối của K là **6,81 giây**, sau đó sửa thành **6,85 giây** và ghi lý do. Chọn **Phân tích** để so sánh hai phiên bản 80 và 81. Tua về phiên bản 79 để đổi đối thủ và xem mốc khi bị phạt +2.
 - Thí sinh `thisinh22` đăng nhập qua Swagger, dùng `access_token` ở nút Authorize rồi gọi `GET /api/rounds/28/my-card` để xem phiếu K. Khi tạo lại demo, dùng `round_id` mới thay cho `28`. Mỗi vòng có phiếu riêng cho cùng một tài khoản K.
 
 Để lưu kết quả qua nhiều lần chạy, dùng `.\run.ps1` và mở [cổng 8221](http://127.0.0.1:8221/). SQLite lưu dữ liệu trong `runtime/cuberank.db`. Thông tin đăng nhập ban đầu nằm trong `runtime/cuberank.admin.txt`.
@@ -31,5 +31,7 @@ Khi duyệt đơn, gửi `approved` bằng giá trị JSON `true` hoặc `false`
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m tools.kiem_tra_dong_thoi
+.\.venv\Scripts\python.exe -X utf8 -m tools.kiem_tra_dong_thoi
 ```
+
+Chạy `python -m pytest -q -s tests/test_lam_tron.py` trong môi trường ảo để xem ảnh hưởng của cách làm tròn trên 1.807 phiếu. Với `pytest-cov`, lệnh `python -m pytest --cov=app -q` cho độ phủ dòng lệnh 95% trên Python 3.13.

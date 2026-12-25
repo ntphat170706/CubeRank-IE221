@@ -13,6 +13,8 @@ from app.db import database
 from app.services import ket_qua as service
 
 router = APIRouter(prefix="/api", tags=["Kết quả"])
+# FastAPI đã đưa HTTPBearer vào đặc tả. {} bổ sung lựa chọn xem với tư cách khách.
+XEM_CONG_KHAI = {"security": [{}]}
 
 
 def privileged(viewer):
@@ -21,6 +23,7 @@ def privileged(viewer):
 
 @router.get(
     "/rounds/{rid}/rankings",
+    openapi_extra=XEM_CONG_KHAI,
     responses=r.phan_hoi_loi(401, 403, 404),
     summary="Xem bảng xếp hạng theo phiên bản",
 )
@@ -31,6 +34,7 @@ def rankings(rid: int, db: DB, user: Viewer, version: int | None = None) -> r.Ba
 
 @router.get(
     "/rounds/{rid}/cards/{cid}/explanation",
+    openapi_extra=XEM_CONG_KHAI,
     responses=r.phan_hoi_loi(401, 403, 404),
     summary="Giải thích thành tích và thứ hạng",
 )
@@ -51,6 +55,7 @@ def my_card(rid: int, db: DB, user: User) -> r.PhieuCaNhan:
 
 @router.get(
     "/rounds/{rid}/chase",
+    openapi_extra=XEM_CONG_KHAI,
     responses=r.phan_hoi_loi(401, 403, 404, 422),
     summary="Tính mốc vượt đối thủ ở lượt cuối",
 )
@@ -63,6 +68,7 @@ def chase(
 
 @router.get(
     "/rounds/{rid}/compare",
+    openapi_extra=XEM_CONG_KHAI,
     responses=r.phan_hoi_loi(401, 403, 404),
     summary="So sánh hai phiên bản",
 )

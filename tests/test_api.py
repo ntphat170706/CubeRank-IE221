@@ -328,3 +328,108 @@ def test_sua_trung_khong_tang_phien_ban(client):
     diff = c.get(base + "/compare?before=80&after=81").json()
     assert len(diff) == 1 and diff[0]["before"]["times"] == diff[0]["after"]["times"]
     assert diff[0]["after"]["penalties"][-1] == 200
+
+
+def test_kieu_du_lieu_dang_ky_va_muc_phat(tmp_path):
+    with TestClient(
+        create_app(tmp_path / "kiemtra.db", admin_password="test-only", seed=False)
+    ) as c:
+        h = auth(c)
+        body = {"username": "test1", "password": "test-only", "name": "Minh"}
+        c.post("/api/auth/register", json=body).raise_for_status()
+        thi_sinh = auth(c, "test1")
+        giai = c.post("/api/competitions", headers=h, json={"name": "Giải lớp"}).json()["id"]
+        mon = c.post(f"/api/competitions/{giai}/events", headers=h, json={"code": "333"}).json()[
+            "id"
+        ]
+        vong = c.post(f"/api/events/{mon}/rounds", headers=h, json={"name": "Vòng 1"}).json()["id"]
+        don = c.post(f"/api/events/{mon}/registrations", headers=thi_sinh).json()["id"]
+        assert don == 1
+        url = f"/api/registrations/{don}"
+        for sai in ("yes", 1):
+            assert c.put(url, headers=h, json={"approved": sai}).status_code == 422
+        c.put(url, headers=h, json={"approved": True}).raise_for_status()
+        base = f"/api/rounds/{vong}"
+        for sai in (True, "1", 1.0, 0, -1):
+            assert (
+                c.post(base + "/start", headers=h, json={"registration_ids": [sai]}).status_code
+                == 422
+            )
+        c.post(base + "/start", headers=h, json={"registration_ids": [don]}).raise_for_status()
+        phieu = c.get(base + "/my-card", headers=thi_sinh).json()["id"]
+        for sai in (False, 200.0):
+            response = c.post(
+                f"{base}/cards/{phieu}/attempts",
+                headers=h,
+                json={"version": 0, "raw_cs": 550, "penalty_cs": sai},
+            )
+            assert response.status_code == 422
+        assert c.get(base + "/rankings").json()["version"] == 0
+
+
+def test_moc_cong_phat_va_xem_lai_sau_khoi_dong(tmp_path):
+    path = tmp_path / "cong_phat.db"
+    with TestClient(create_app(path, admin_password="test-only")) as c:
+        h = auth(c)
+        d = c.post("/api/demo", headers=h).json()
+        url = f"/api/rounds/{d['round_id']}"
+        entry = f"{url}/cards/{d['card_id']}/attempts"
+        assert c.get(url + "/chase", params=d).json()["limit_cs"] == 681
+        c.post(
+            entry, headers=h, json={"version": 79, "raw_cs": 481, "penalty_cs": 200}
+        ).raise_for_status()
+        sua = {"version": 80, "raw_cs": 482, "penalty_cs": 200, "reason": "Đối chiếu phiếu gốc"}
+        c.put(entry + "/5", headers=h, json=sua).raise_for_status()
+
+    with TestClient(create_app(path)) as c:
+        for v, hang, diem in [(79, None, None), (80, 2, 601), (81, 3, 602)]:
+            rows = c.get(url + "/rankings", params={"version": v}).json()["rows"]
+            k = next(row for row in rows if row["id"] == d["card_id"])
+            assert (k["rank"], k["score_cs"]) == (hang, diem)
+            if v == 79:
+                assert len(k["times"]) == 4
+            else:
+                assert (k["times"][-1], k["penalties"][-1]) == (681 if v == 80 else 682, 200)
+
+
+def test_khong_giu_khoa_ghi_khi_bam_mat_khau(client, monkeypatch):
+    from contextlib import closing
+
+    from app.services import giai_dau
+
+    # Một kết nối thứ hai phải lấy được khóa ghi ngay tại thời điểm tính scrypt.
+    def kiem_tra_khoa(ham):
+        def goi(*args):
+            with closing(sqlite3.connect(client.app.state.path, timeout=0)) as other:
+                other.execute("BEGIN IMMEDIATE")
+                return ham(*args)
+
+        return goi
+
+    monkeypatch.setattr(giai_dau, "password_hash", kiem_tra_khoa(giai_dau.password_hash))
+    monkeypatch.setattr(giai_dau, "verify", kiem_tra_khoa(giai_dau.verify))
+    body = {"username": "test2", "password": "test-only", "name": "Hải"}
+    client.post("/api/auth/register", json=body).raise_for_status()
+    auth(client, "test2")
+
+
+def test_tu_choi_ban_ghi_mat_khau_hong(client):
+    with database(client.app.state.path, write=True) as db:
+        db.execute("UPDATE accounts SET password_hash='sai-dinh-dang' WHERE username='admin'")
+    res = client.post("/api/auth/login", json={"username": "admin", "password": "test-only"})
+    assert res.status_code == 401
+
+
+def test_doi_thong_tin_trong_khi_dang_nhap(client, monkeypatch):
+    from app.services import giai_dau
+
+    def thay_doi_tai_khoan(password, stored):
+        with database(client.app.state.path, write=True) as db:
+            db.execute("UPDATE accounts SET password_hash = NULL WHERE username='admin'")
+        return True
+
+    monkeypatch.setattr(giai_dau, "verify", thay_doi_tai_khoan)
+    res = client.post("/api/auth/login", json={"username": "admin", "password": "test-only"})
+    assert res.status_code == 401
+    with database(client.app.state.path) as db:
+        assert not db.execute("SELECT 1 FROM sessions").fetchone()

@@ -1,3 +1,5 @@
+"""Cấp kết nối theo yêu cầu và kiểm tra quyền từ phiên đăng nhập."""
+
 import sqlite3
 import time
 from typing import Annotated

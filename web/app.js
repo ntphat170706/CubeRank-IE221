@@ -91,6 +91,86 @@ async function showTarget(candidate,rival){
   hero(label,title,name(rival)+" đạt "+seconds(x.rival_score_cs)+
     " giây. Nếu bằng Ao5, so lượt nhanh nhất của hai thí sinh.",times);
 }
+// Cố định vòng và phiên bản khi mở hộp thoại, dù bảng bên dưới nhận SSE mới.
+let analysisBoard, analysisRequest=0;
+$("analyze").onclick=()=>{
+  pause();
+  analysisBoard=data;
+  const {rows,format,version,round}=analysisBoard;
+  $("analysis-title").textContent="Phân tích · v"+version;
+  const candidates=rows.filter(r=>format==="ao5"&&r.status==="pending"&&r.times.length===4);
+  const rivals=rows.filter(r=>r.status==="complete");
+  $("threshold").hidden=!candidates.length||!rivals.length;
+  $("challenger").replaceChildren();
+  $("rival").replaceChildren();
+  for(const r of candidates)option($("challenger"),r.id,r.name+" · #"+r.id);
+  for(const r of rivals)option($("rival"),r.id,r.name+" · "+seconds(r.score_cs)+" s · #"+r.id);
+  const f=round.source==="demo"&&rivals.find(r=>r.name==="Thí sinh F");
+  if(f)$("rival").value=f.id;
+  $("before").max=$("after").max=round.version;
+  $("before").value=Math.max(0,version-1);
+  $("after").value=version;
+  resetComparison();
+  $("changes").textContent="Chọn hai phiên bản từ 0 đến "+round.version+".";
+  $("analysis").showModal();
+  if(!$("threshold").hidden)showLimit();
+};
+async function showLimit(){
+  const request=++analysisRequest;
+  const {round,version}=analysisBoard;
+  $("limit").textContent="Đang tính…";
+  const query=new URLSearchParams({card_id:$("challenger").value,rival_id:$("rival").value,version});
+  try{
+    const x=await api("/rounds/"+round.id+"/chase?"+query);
+    if(request!==analysisRequest)return;
+    if(x.wins_even_dnf)$("limit").textContent="Vẫn vượt đối thủ nếu lượt cuối là DNF.";
+    else if(x.limit_cs===null)$("limit").textContent="Không thể vượt đối thủ ở lượt cuối.";
+    else $("limit").textContent="Sau phạt tối đa "+seconds(x.limit_cs)+" giây. "+
+      (x.limit_cs>200?"Nếu bị phạt +2, thời gian gốc tối đa "+seconds(x.limit_cs-200)+" giây.":
+        "Nếu bị phạt +2, không thể vượt đối thủ.");
+  }catch(e){if(request===analysisRequest)$("limit").textContent=e.message}
+}
+$("rival").onchange=$("challenger").onchange=showLimit;
+
+function describeChange({before,after}){
+  const item=document.createElement("li");
+  const title=document.createElement("strong");
+  const rank=row=>row.rank?"hạng "+row.rank:"chưa xếp hạng";
+  title.textContent=after.name+" · "+rank(before)+" → "+rank(after);
+  const details=[];
+  const attempt=(row,i)=>seconds(row.times[i])+(row.penalties[i]?" (+2)":"");
+  for(let i=0;i<Math.max(before.times.length,after.times.length);i++){
+    if(attempt(before,i)!==attempt(after,i)){
+      details.push("Lượt "+(i+1)+": "+attempt(before,i)+" → "+attempt(after,i));
+    }
+  }
+  item.append(title,document.createElement("br"),details.join(" · ")||"Các lượt thi giữ nguyên.");
+  return item;
+}
+let comparisonRequest=0;
+function resetComparison(){
+  comparisonRequest++;
+  $("differences").replaceChildren();
+  $("changes").textContent="";
+}
+$("comparison").oninput=resetComparison;
+$("comparison").onsubmit=async event=>{
+  event.preventDefault();
+  resetComparison();
+  const request=comparisonRequest;
+  const {round}=analysisBoard;
+  const before=$("before").valueAsNumber, after=$("after").valueAsNumber;
+  $("changes").textContent="Đang so sánh…";
+  try{
+    const changes=await api("/rounds/"+round.id+"/compare?"+new URLSearchParams({before,after}));
+    if(request!==comparisonRequest)return;
+    $("changes").textContent="v"+before+" → v"+after+" · "+
+      (changes.length?changes.length+" phiếu có thay đổi.":"Không có thay đổi.");
+    $("differences").replaceChildren(...changes.map(describeChange));
+  }catch(e){if(request===comparisonRequest)$("changes").textContent=e.message}
+};
+$("analysis").onclose=()=>{analysisRequest++;comparisonRequest++};
+
 function render(){
   const {rows,round:r,size,version,format,title}=data;
   const ready=rows.filter(x=>x.rank).length;
@@ -100,6 +180,7 @@ function render(){
   $("enter").hidden=$("lock").hidden=!editable;
   $("state").textContent=browsing?"XEM LẠI":r.state==="final"?"ĐÃ CHỐT":r.state==="draft"?"CHUẨN BỊ":"TRỰC TIẾP";
   $("state").className=!browsing&&r.state==="live"?"live":"";
+  $("analyze").disabled=r.version===0;
   $("seek").max=r.version;
   $("seek").value=version;
   $("version").textContent="v"+version+" / v"+r.version;
@@ -113,7 +194,7 @@ function render(){
     "Nguồn · Vietnam Championship 2025. Mã thí sinh và thứ tự nhập được mô phỏng. "+
     (r.source==="demo"?"Mọi điều chỉnh chỉ áp dụng cho bản thử này.":"Kết quả gốc chỉ đọc.");
   const best=rows.find(x=>x.rank===1);
-  const entrant=rows.find(x=>x.times.length===size-1&&x.status==="pending")||best||rows[0];
+  const entrant=rows.find(x=>x.times.length===size-1&&x.status==="pending")||best||rows.find(x=>x.status==="pending");
   const k=rows.find(x=>x.name==="Thí sinh K");
   const f=rows.find(x=>x.name==="Thí sinh F");
   const slots=row=>Array.from({length:size},(_,i)=>seconds(row.times[i]));
@@ -125,6 +206,8 @@ function render(){
      "Thí sinh F đạt "+resultText(f.score_cs)+" và xếp hạng "+f.rank+".",slots(k));
   }else if(format==="ao5"&&entrant?.status==="pending"&&entrant.times.length===4&&best?.status==="complete"){
     showTarget(entrant,best).catch(warn);
+  }else if(rows.length&&rows.every(x=>x.status==="absent")){
+    hero("VẮNG THI","Không có thí sinh được xếp hạng","Tất cả thí sinh đều có DNS ở mọi lượt.",[]);
   }else if(entrant){
     hero(entrant.rank?"DẪN ĐẦU":"ĐANG THI",entrant.name+(entrant.rank?" · "+seconds(entrant.score_cs)+(entrant.score_cs>0?" giây":""):""),
      entrant.status==="pending"?"Đã ghi nhận "+entrant.times.length+"/"+size+" lượt. Đủ lượt mới xếp hạng.":"Thành tích đơn tốt nhất · "+seconds(entrant.best_cs),slots(entrant));

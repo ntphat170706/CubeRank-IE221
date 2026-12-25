@@ -83,3 +83,14 @@ button.detail:hover{text-decoration-color:currentColor}
   #version{font-size:12px}.timeline button{font-size:12px;padding:2px}#play{min-width:64px}
   #state{font-size:10px}h2{font-size:18px}.logo{font-size:20px}
 }
+
+#analysis{width:min(94vw,590px);overflow-wrap:anywhere}
+#analysis h3{font-size:16px;margin:18px 0 0}
+#analysis label{min-width:min(150px,100%);margin:5px 0}
+#analysis form .row{align-items:flex-end}
+#analysis .primary{margin:5px 0}
+#analysis select{min-width:0}
+#limit{background:#e7faf4;color:#005b4a;padding:11px 14px;border-radius:8px}
+#differences{padding:0;margin:0;list-style:none;max-height:32vh;overflow:auto}
+#differences li{padding:9px 2px;border-top:1px solid var(--line);font-size:14px}
+#differences strong{font-size:15px}
