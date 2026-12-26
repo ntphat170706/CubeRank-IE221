@@ -11,5 +11,4 @@
 ## Nguồn
 
 - [WCA](https://www.worldcubeassociation.org/competitions/VietnamChampionship2025/results/by_person) công bố kết quả. [Điều 9](https://www.worldcubeassociation.org/regulations/#9f) quy định cách tính điểm.
-- Nhóm tham khảo [WCA Live](https://github.com/thewca/wca-live), [WCIF](https://github.com/thewca/wcif) và cách viết hướng dẫn của [CampusFind](https://github.com/lpgiahuy/campus-find).
-- [Lịch sử phát triển CubeRank trước bản phát hành](https://github.com/ntphat170706/CubeRank/commits/fb95c05998676633c5affbe44b0aca9a571eb5be).
+- [Lịch và thể thức từng vòng](https://www.worldcubeassociation.org/api/v0/competitions/VietnamChampionship2025/wcif/public) được công bố theo đặc tả [WCIF](https://github.com/thewca/wcif).
